@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Lab · 口袋实验室</title>
+  <meta name="description" content="Pocket Lab：一个装着小型互动作品和实验的个人展厅。">
+  <style>
+    :root {
+      --paper: #f3eee2;
+      --paper-soft: #ece5d5;
+      --ink: #1f2b23;
+      --ink-soft: #5f675b;
+      --line: rgba(31, 43, 35, 0.16);
+      --line-strong: rgba(31, 43, 35, 0.55);
+      --accent: #c2482f;
+      --green: #2e5a43;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+      --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(60% 45% at 88% 0%, rgba(183, 141, 55, 0.17), transparent 70%),
+        radial-gradient(45% 40% at 0% 35%, rgba(46, 90, 67, 0.10), transparent 70%),
+        var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      width: min(100% - 40px, 1160px);
+      margin: 0 auto;
+      padding: clamp(18px, 4vw, 48px) 0 36px;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding: clamp(34px, 7vw, 76px) 0 30px;
+    }
+
+    .kicker {
+      margin: 0 0 12px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(3.1rem, 9vw, 7.4rem);
+      font-weight: 500;
+      line-height: 0.95;
+      letter-spacing: -0.035em;
+    }
+
+    h1 .dot { color: var(--accent); }
+
+    .tagline {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+      line-height: 1.55;
+      text-align: right;
+    }
+
+    .lede {
+      max-width: 44em;
+      margin: 0;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+      line-height: 1.9;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin: clamp(30px, 5vw, 48px) 0 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 500;
+    }
+
+    .count {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+      gap: clamp(18px, 2.4vw, 28px);
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: inherit;
+      text-decoration: none;
+      background: rgba(255, 252, 245, 0.55);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation-delay: var(--delay, 0ms);
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(31, 43, 35, 0.42);
+      box-shadow: 0 20px 44px -28px rgba(31, 43, 35, 0.5);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--paper-soft);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .card:hover .thumb img { transform: scale(1.025); }
+
+    .num, .status {
+      position: absolute;
+      top: 14px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+    }
+
+    .num {
+      left: 14px;
+      padding: 4px 9px;
+      color: var(--paper);
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .status {
+      right: 14px;
+      padding: 4px 10px;
+      color: var(--ink);
+      background: rgba(243, 238, 226, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .status.soon {
+      color: var(--accent);
+      border-color: rgba(194, 72, 47, 0.35);
+    }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px 22px 18px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 500;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      line-height: 1.75;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .tags span {
+      padding: 3px 8px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(46, 90, 67, 0.28);
+      border-radius: 999px;
+    }
+
+    .arrow {
+      font-size: 1.15rem;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .arrow { transform: translate(3px, -3px); }
+
+    .empty {
+      padding: 40px 0;
+      color: var(--ink-soft);
+      font-family: var(--serif);
+    }
+
+    .howto {
+      margin-top: clamp(48px, 8vw, 88px);
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .howto h2 {
+      margin: 0 0 12px;
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 500;
+    }
+
+    .howto p {
+      max-width: 48em;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.94rem;
+      line-height: 1.9;
+    }
+
+    code {
+      padding: 0.12em 0.35em;
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: rgba(31, 43, 35, 0.07);
+      border-radius: 3px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: clamp(56px, 9vw, 104px);
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .tagline { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="topline">
+        <span>Pocket Lab</span>
+        <span>Vol. 01 · 2026</span>
+      </div>
+      <div class="brand">
+        <div>
+          <p class="kicker">小作品练习册</p>
+          <h1>口袋实验室<span class="dot">.</span></h1>
+        </div>
+        <p class="tagline">把好玩的小东西，<br>一个一个装进口袋。</p>
+      </div>
+      <p class="lede">这里放着一些用 Codex 做出来的小实验：互动页面、小游戏、小工具。每一个都独立成篇，点开就能玩。</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="works-title">
+        <div class="section-head">
+          <h2 id="works-title">作品目录</h2>
+          <p class="count" id="demo-count"></p>
+        </div>
+        <div class="grid" id="demo-grid"></div>
+      </section>
+
+      <section class="howto">
+        <h2>这个项目在长大</h2>
+        <p>每完成一个小作品，<code>demos/</code> 里就多一个文件夹，这里就多一张卡片。想法写在 <code>ideas.md</code>，过程记在 <code>log.md</code>，规则在 <code>AGENTS.md</code>。</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Pocket Lab · 持续更新</span>
+      <span>Built in Codex · 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    const DEMOS = [
+      {
+        id: "01",
+        title: "掌中圣诞树",
+        description: "一棵能旋转、能散开的粒子圣诞树。第一版计划只做鼠标交互：拖拽旋转 + 一个切换按钮。",
+        href: "./demos/01-christmas-tree/index.html",
+        preview: "./demos/01-christmas-tree/preview.png",
+        tags: ["Canvas", "交互"],
+        status: "待开始"
+      }
+    ];
+
+    const grid = document.getElementById("demo-grid");
+    document.getElementById("demo-count").textContent = DEMOS.length + " 个作品";
+
+    grid.innerHTML = DEMOS.map(function (demo, index) {
+      return '<a class="card" href="' + demo.href + '" style="--delay:' + (index * 90) + 'ms">' +
+        '<div class="thumb">' +
+          '<img src="' + demo.preview + '" alt="' + demo.title + ' 的预览图" loading="lazy" onerror="this.remove()">' +
+          '<span class="num">' + demo.id + '</span>' +
+          '<span class="status soon">' + demo.status + '</span>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<h3>' + demo.title + '</h3>' +
+          '<p>' + demo.description + '</p>' +
+          '<div class="card-foot">' +
+            '<div class="tags">' + demo.tags.map(function (tag) { return '<span>' + tag + '</span>'; }).join('') + '</div>' +
+            '<span class="arrow" aria-hidden="true">↗</span>' +
+          '</div>' +
+        '</div>' +
+      '</a>';
+    }).join('') || '<p class="empty">还没有作品，去 ideas.md 里挑一个开始吧。</p>';
+  </script>
+</body>
+</html>

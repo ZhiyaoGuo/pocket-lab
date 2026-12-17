@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 · 掌中圣诞树 · Pocket Lab</title>
+  <meta name="description" content="Pocket Lab 的第 01 个 demo：掌中圣诞树（占位页）。">
+  <style>
+    :root {
+      --paper: #f3eee2;
+      --ink: #1f2b23;
+      --ink-soft: #5f675b;
+      --line: rgba(31, 43, 35, 0.16);
+      --accent: #c2482f;
+      --green: #2e5a43;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+      --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(55% 45% at 85% 0%, rgba(183, 141, 55, 0.16), transparent 70%),
+        var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: min(100% - 40px, 980px);
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 48px) 0 40px;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(31, 43, 35, 0.55);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    nav a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    nav a:hover { color: var(--accent); }
+
+    .hero { padding: clamp(48px, 9vw, 110px) 0 40px; }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 26px;
+      font-family: var(--serif);
+      font-size: clamp(3.2rem, 9vw, 6.6rem);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+
+    h1 span { display: block; }
+
+    .desc {
+      max-width: 34em;
+      margin: 0 0 28px;
+      color: var(--ink-soft);
+      font-size: 1rem;
+      line-height: 1.9;
+    }
+
+    .todo {
+      max-width: 46em;
+      margin: 0 0 30px;
+      padding: 18px 20px;
+      background: rgba(255, 252, 245, 0.62);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    .todo p {
+      margin: 0 0 10px;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    .todo pre {
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.75;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      color: var(--paper);
+      background: var(--ink);
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    footer {
+      margin-top: 60px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="../../index.html">← 返回展厅</a>
+      <span>Pocket Lab / 01</span>
+    </nav>
+
+    <main class="hero">
+      <p class="eyebrow">Demo 01 · 待开始</p>
+      <h1><span>掌中</span><span>圣诞树</span></h1>
+      <p class="desc">计划：用纯 Canvas 2D 做一棵能旋转、能散开的金色粒子圣诞树。第一版只做鼠标交互，先跑起来，再慢慢打磨。</p>
+
+      <div class="todo">
+        <p>这个页面是占位。准备好后，把这段提示词发给 Codex，让它直接在本文件夹把 <code>index.html</code> 替换掉：</p>
+        <pre>直接在这个文件夹创建 index.html，不要先解释方案：用纯 Canvas 2D 和原生 JS（不引入任何库）画一棵由 1500 个金色光点组成的缓慢旋转的圣诞树，背景是深蓝夜空和飘雪，树顶有一颗星。鼠标拖拽旋转；放一个按钮，在「圣诞树」和「星云」之间平滑切换。单文件、零依赖。完成后只回复文件路径。</pre>
+      </div>
+
+      <a class="btn" href="../../index.html">回到作品目录</a>
+    </main>
+
+    <footer>Pocket Lab · Demo 01 · 占位页</footer>
+  </div>
+</body>
+</html>
