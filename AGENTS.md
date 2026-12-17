@@ -12,7 +12,9 @@
 
 ## 技术与交付标准
 
-- 默认使用原生 HTML/CSS/JS；优先单文件（内联 CSS/JS）、零构建、零外部依赖，双击 `index.html` 即可打开。
+- 默认使用原生 HTML/CSS/JS；优先单文件（内联 CSS/JS）、零构建、运行时零外部依赖。
+- “静态站点”只表示没有服务器端逻辑，不代表静态画面；鼓励使用 Canvas、WebGL/Three.js、Web Audio、摄像头手势、Web Animations 等实现动态交互。
+- 简单 demo 应双击 `index.html` 即可打开；使用 ES Module、WASM、摄像头或麦克风时通过 `localhost` 或 HTTPS 打开，并在 README 中写明。
 - 确需第三方库时，放进当前 demo 的 `vendor/`，不要依赖运行时 CDN，并在 README 里说明来源与许可。
 - 只有我明确要求时才引入框架或构建工具。
 - 适配桌面 1440px 和手机 390px；键盘可操作；涉及动效时支持 `prefers-reduced-motion`。

@@ -6,14 +6,16 @@
 
 ## 快速开始
 
-- **直接打开**：双击根目录的 `index.html`。项目是纯静态的，不需要安装依赖。
-- **本地服务**（涉及摄像头、麦克风的 demo 需要 `localhost` 或 HTTPS）：
+- **直接打开**：双击根目录的 `index.html` 即可打开展厅。整个项目是纯前端站点：没有后端、数据库或构建步骤，不需要安装依赖。
+- **本地服务**（使用 ES Module、摄像头、麦克风、WASM 等能力的 demo 需要 `localhost` 或 HTTPS）：
 
 ```powershell
 py -m http.server 8000
 ```
 
 然后访问 <http://localhost:8000/>。
+
+> 这里的“静态站点”只指部署方式：没有服务器端逻辑和构建流程。页面本身可以包含 Canvas、WebGL、Web Audio、摄像头手势等丰富的动态交互。
 
 ## 目录结构
 
@@ -48,7 +50,7 @@ pocket-lab/
 
 ## 约定
 
-每个 demo 优先使用原生 HTML/CSS/JS、单文件、零构建、零外部依赖。完整规则见 [AGENTS.md](AGENTS.md)，选题见 [ideas.md](ideas.md)，练习记录见 [log.md](log.md)。
+每个 demo 优先使用原生 HTML/CSS/JS、单文件、零构建；动态交互可以使用 Canvas、WebGL、Web Audio、手势识别等能力，确需第三方库时放本地 `vendor/`。完整规则见 [AGENTS.md](AGENTS.md)，选题见 [ideas.md](ideas.md)，练习记录见 [log.md](log.md)。
 
 ## 在线发布（可选）
 
