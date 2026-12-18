@@ -5,7 +5,8 @@
   const mix = (a,b,t) => a+(b-a)*t;
   const ease = t => t*t*(3-2*t);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const guide = $('dialog');
+  const guide = $('#helpDialog'), card = $('#giftCard');
+  const modalOpen = () => guide.open || card.open;
   const stage=$('#stage'), mode=$('#mode'), greet=$('#greet');
   const notice = $('#notice');
   let noticeTimer;
@@ -55,14 +56,13 @@
     const viewing=selected>=0;
     $('#viewer').hidden=!viewing;
     mode.hidden=viewing||wish;
-    greet.hidden=viewing;
+    greet.hidden=viewing||wish;
+    $('#dismissWish').hidden=!wish;
     $('#wish').hidden=!wish;
     $('#page').textContent=viewing? (selected+1)+' / '+photos.length:'';
     $('#prev').disabled=$('#next').disabled=photos.length<2;
     $('#mode span').textContent=rings?'聚成树':'展开照片';
     $('#mode use').setAttribute('href',rings?'#tree':'#orbit');
-    $('#greet span').textContent=wish?'收起祝福':'祝福卡';
-    $('#greet use').setAttribute('href',wish?'#close':'#letter');
     target=Number(rings&&!wish);
     highlight=keyFocus=-1;
     hover=null;
@@ -96,7 +96,7 @@
     refresh();
   }
   mode.onclick=()=>toggleRing(!rings);
-  greet.onclick=greeting;
+  $('#dismissWish').onclick=close;
   $('#exit').onclick=close;
   $('#next').onclick=()=>show(selected+1);
   $('#prev').onclick=()=>show(selected-1);
@@ -324,7 +324,7 @@
     }
   };
   document.addEventListener('keydown',ev=>{
-    if(guide.open)return;
+    if(modalOpen())return;
     if(ev.key==='Escape'){close();return}
     if(wish)return;
     if(['ArrowLeft','ArrowRight'].includes(ev.key)){
@@ -359,7 +359,7 @@
       keyFocus=-1;
     },
     gesture(name){
-      if(guide.open)return;
+      if(modalOpen())return;
       if(name==='open' && selected<0)toggleRing(true);
       if(name==='fist')toggleRing(false);
       if(name==='pinch' && handPoint && !wish && selected<0) {
@@ -383,7 +383,7 @@
     if(gather && !moving)toggleRing(false);
     if(!reduce.matches) {
       time+=dt;
-      if(!dragging && !moving && !guide.open && selected<0 && keyFocus<0 && highlight<0) {
+      if(!dragging && !moving && !modalOpen() && selected<0 && keyFocus<0 && highlight<0) {
         yaw+=dt*mix(0.071,0.041,expansion);
       }
     }

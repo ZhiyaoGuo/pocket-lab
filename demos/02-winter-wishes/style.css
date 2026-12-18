@@ -62,7 +62,7 @@ footer{position:absolute;bottom:0;height:calc(var(--bar) + env(safe-area-inset-b
 #notice{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#011719ea;padding:10px 18px;border:var(--line);border-radius:22px;box-shadow:0 8px 28px #0004;width:max-content;max-width:90%;text-align:center;pointer-events:none}
 dialog{background:linear-gradient(135deg,#123e38,#061a20);border:var(--line);border-radius:22px;padding:30px;color:#f1eedd;width:min(90%,460px);max-height:90dvh;line-height:1.85;user-select:text}
 dialog::backdrop{background:#001214aa;backdrop-filter:blur(8px)}
-dialog form{float:right}
+#helpDialog form{float:right}
 dialog h2{margin:0;color:var(--gold);font:24px/44px var(--serif);letter-spacing:.15em}
 dialog small{color:#b4ccbf}
 dialog .tips{display:grid;grid-template-columns:1fr 1fr;gap:14px 4px;padding:16px 0;border-block:var(--line);font-size:12px}
