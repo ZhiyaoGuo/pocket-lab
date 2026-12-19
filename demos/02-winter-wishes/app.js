@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (document.documentElement.classList.contains('receiving')) return;
   const $ = s => document.querySelector(s);
   const {min,max,cos,sin,PI} = Math;
   const mix = (a,b,t) => a+(b-a)*t;

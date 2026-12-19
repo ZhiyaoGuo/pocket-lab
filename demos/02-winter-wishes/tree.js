@@ -1,8 +1,15 @@
+function winterRenderer(canvas) {
+  const options={alpha:true, antialias:true, powerPreference:'high-performance'};
+  const context=canvas.getContext('webgl2',options) || canvas.getContext('webgl',options);
+  if (!context) throw new Error('无法创建 WebGL 场景');
+  return new THREE.WebGLRenderer({canvas,context,...options});
+}
+
 // 所有场景物体以树心为原点，共用透视相机和深度缓冲。
-function winterTree(canvas) {
+function winterTree(canvas, {showBoxes = true} = {}) {
   const T = THREE;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(35,1,0.1,80);
-  const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'high-performance'});
+  const renderer = winterRenderer(canvas);
   const {sin,cos,PI,pow,sqrt} = Math, tau = PI * 2;
   const mix = T.MathUtils.lerp;
   let seed = 747;
@@ -379,7 +386,7 @@ function winterTree(canvas) {
     [0.28,2.71,0.54], [-1.25,2.12,0.41], [2.44,1.44,0.43], [-0.31,2.6,0.46]
   ];
   const boxes = new T.Group();scene.add(boxes);
-  gifts.forEach(([x,z,size],i)=>{
+  if (showBoxes) gifts.forEach(([x,z,size],i)=>{
     const group=new T.Group();
     gift(group,i);boxes.add(group);
     const end=V([-4,4.7,-5.2,3.7,-3.1,6,-2][i],-2.35+rand()*1.32,rand()*5.2-1.7);
