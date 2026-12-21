@@ -4,6 +4,9 @@
   const card = $('giftCard'), editor = $('giftEditor'), extra = $('giftExtra');
   const share = $('giftShare'), unlock = $('giftUnlock'), read = $('giftRead');
   const link = $('giftUrl'), password = $('giftPassword'), key = $('giftKey');
+  const library = $('giftLibrary'), list = $('bookList'), deletion = $('giftDelete');
+  const backup = $('giftBackup'), backupKey = $('backupKey'), file = $('backupFile');
+  const shareUrl = token => location.href.split(/[?#]/)[0] + '#gift=' + token;
   const error = $('giftError');
   const fields = {
     to:[$('giftTo'),'收件人'], from:[$('giftFrom'),'署名'], message:[$('giftMessage'),'祝福正文'],
@@ -11,7 +14,7 @@
   };
   const {limits, length} = giftCodec;
   const unsupported = '当前环境无法使用本地加密，请在新版浏览器中通过 HTTPS 或 localhost 打开。';
-  let revision = 0, packet, purpose;
+  let revision = 0, packet, purpose, savedToken, fromLibrary;
   const receiving = document.documentElement.classList.contains('receiving');
   const receiver = receiving ? winterRecipient(() => receive(location.hash.slice(6), 'read')) : null;
 
@@ -41,15 +44,16 @@
     input.type = hidden ? 'password' : 'text';
     input.nextElementSibling.setAttribute('aria-label', hidden ? '显示口令' : '隐藏口令');
   }
-  for (const input of [password,key]) {
+  for (const input of [password,key,backupKey]) {
     input.nextElementSibling.onclick = () => mask(input, input.type !== 'password');
   }
 
   function busy(form, active) {
     for (const control of form.elements) control.disabled = active;
     if (form === editor) {
-      $('giftGenerate').querySelector('span').textContent = active ? '正在加密…' : '生成分享链接';
-    } else {
+      $('giftGenerate').querySelector('span').textContent = active ? '正在加密…' :
+        savedToken ? '生成新链接' : '生成分享链接';
+    } else if (form === unlock) {
       const caption = receiving ? '打开祝福信' : '解密祝福卡';
       $('giftDecrypt').querySelector('span').textContent = active ? '正在解密…' : caption;
     }
@@ -62,8 +66,11 @@
   function show(panel, title) {
     ++revision;
     clearError();
-    for (const form of [editor,unlock]) busy(form, false);
-    for (const view of [editor, share, unlock, read]) view.hidden = view !== panel;
+    for (const form of [editor,unlock,backup]) busy(form, false);
+    for (const view of [editor, share, unlock, read, library, deletion, backup]) view.hidden = view !== panel;
+    list.replaceChildren();
+    backup.reset();
+    mask(backupKey);
     clearRead();
     $('copyStatus').textContent = '';
     key.value = '';
@@ -89,10 +96,15 @@
 
   function reset() {
     ++revision;
+    receiver?.clear();
     clearRead();
     clearError();
     editor.reset();
     unlock.reset();
+    backup.reset();
+    list.replaceChildren();
+    savedToken = null;
+    fromLibrary = false;
     extra.open = false;
     packet = null;
     link.value = '';
@@ -103,10 +115,12 @@
   function edit() {
     link.value = '';
     packet = null;
-    show(editor, '制作祝福卡');
+    $('editNotice').hidden = !savedToken;
+    password.placeholder = savedToken ? '原口令或新口令' : '至少 6 个字符';
+    show(editor, savedToken ? '编辑祝福卡' : '制作祝福卡');
     if (!window.crypto?.subtle) warn(unsupported);
   }
-  $('greet').onclick = () => { reset(); edit(); };
+  $('greet').onclick = $('newGift').onclick = () => { reset(); edit(); };
   $('giftClose').onclick = () => card.close();
   card.onclose = () => {
     if (card.open) return;
@@ -141,16 +155,16 @@
     $('readTo').textContent = receiver ? '亲爱的' + data.to + '：' : '致 ' + data.to;
     $('readMessage').textContent = data.message;
     $('readFrom').textContent = '—— ' + data.from;
-    $('readExtra').hidden = !data.name;
+    $('readExtra').hidden = receiving || !data.name;
+    if (receiver) {
+      $('giftBack').hidden = true;
+      receiver.read(data);
+      return;
+    }
     $('readName').textContent = data.name;
     $('readContent').textContent = data.content;
     $('giftBack').textContent = backText;
     $('giftBack').onclick = back;
-    if (receiver) {
-      const paper = read.querySelector('article');
-      paper.scrollTop = 0;
-      paper.focus({preventScroll:true});
-    }
   }
   $('giftPreview').onclick = () => {
     const data = draft(false);
@@ -178,7 +192,16 @@
       if (!card.open || task !== revision) return;
       editor.reset();
       extra.open = false;
-      link.value = location.href.split(/[?#]/)[0] + '#gift=' + token;
+      const previous = savedToken;
+      const saved = await giftStore.save(token, previous).then(() => true, () => false);
+      if (!card.open || task !== revision) return;
+      savedToken = saved ? token : null;
+      fromLibrary = false;
+      $('saveStatus').textContent = !saved
+        ? '未能保存到本机，请先复制链接，再检查浏览器存储或重新打开记录。'
+        : previous ? '已更新本地记录。请重新分享，旧链接无法撤回。' : '已加密保存到本机「我的祝福」。';
+      $('saveStatus').classList.toggle('failed', !saved);
+      link.value = shareUrl(token);
       showLink();
     } catch {
       if (!card.open || task !== revision) return;
@@ -188,23 +211,36 @@
   };
 
   link.onclick = () => link.select();
-  $('giftCopy').onclick = async () => {
+  async function copyLink(token) {
     const task = revision;
     try {
-      await navigator.clipboard.writeText(link.value);
-      if (task === revision) $('copyStatus').textContent = '链接已复制';
+      await navigator.clipboard.writeText(token ? shareUrl(token) : link.value);
+      if (task !== revision) return;
+      if (token) {
+        $('bookStatus').textContent = '已复制送给「' + giftCodec.parse(token).to + '」的链接';
+        $('bookStatus').scrollIntoView({block:'nearest'});
+      } else $('copyStatus').textContent = '链接已复制';
     } catch {
       if (task !== revision) return;
+      if (token) {
+        savedToken = token;
+        link.value = shareUrl(token);
+        $('saveStatus').textContent = '';
+        showLink();
+      }
       link.focus();
       link.select();
       $('copyStatus').textContent = '自动复制失败，已选中链接，请手动复制。';
     }
-  };
+  }
+  $('giftCopy').onclick = () => copyLink();
 
   function receive(token, action) {
     purpose = action;
-    show(unlock, {test:'验证口令', edit:'解密后编辑', read:'输入专属口令'}[action]);
+    show(unlock, {test:fromLibrary ? '解锁预览' : '验证口令', edit:'解密后编辑', read:'输入专属口令'}[action]);
     $('giftCancelTest').hidden = action === 'read';
+    $('giftCancelTest').textContent = fromLibrary ? '返回我的祝福' : '返回分享链接';
+    $('giftCancelTest').onclick = fromLibrary ? () => openBook() : showLink;
     try {
       packet = giftCodec.parse(token);
     } catch {
@@ -221,7 +257,6 @@
   }
   $('giftTest').onclick = () => receive(new URL(link.value).hash.slice(6), 'test');
   $('giftEdit').onclick = () => receive(new URL(link.value).hash.slice(6), 'edit');
-  $('giftCancelTest').onclick = showLink;
 
   unlock.onsubmit = async event => {
     event.preventDefault();
@@ -239,9 +274,10 @@
         updateEditor();
         edit();
       } else if (purpose === 'test') {
-        display(data, '解密验证成功', '返回分享链接', showLink);
+        if (fromLibrary) display(data, '祝福卡预览', '返回我的祝福', () => openBook());
+        else display(data, '解密验证成功', '返回分享链接', showLink);
       } else {
-        display(data, '冬日来信', '收起信笺', () => card.close());
+        display(data, '冬日来信');
       }
     } catch {
       if (!card.open || task !== revision) return;
@@ -250,6 +286,135 @@
       mask(key);
       receiver?.shake();
       warn('口令不正确或链接已损坏，请核对后重试。', key);
+    }
+  };
+
+  function addEntry({token, updatedAt}) {
+    const row = $('bookRow').content.firstElementChild.cloneNode(true);
+    let to;
+    try {
+      to = giftCodec.parse(token).to;
+    } catch {
+      to = '已损坏的记录';
+      for (const button of row.querySelectorAll('button:not([data-do="delete"])')) button.disabled = true;
+    }
+    row.querySelector('bdi').textContent = to;
+    row.setAttribute('aria-label', '送给' + to + '的祝福');
+    const date = new Date(updatedAt);
+    row.querySelector('time').textContent = date.toLocaleString('zh-CN', {dateStyle:'medium',timeStyle:'short'});
+    row.onclick = event => {
+      const action = event.target.closest('button')?.dataset.do;
+      if (!action) return;
+      if (action === 'copy') return copyLink(token);
+      savedToken = token;
+      if (action === 'delete') {
+        $('deleteTo').textContent = to;
+        $('deleteConfirm').disabled = false;
+        show(deletion, '删除本地记录');
+      } else {
+        fromLibrary = true;
+        receive(token, action);
+      }
+    };
+    list.append(row);
+  }
+
+  async function openBook(status = '') {
+    reset();
+    show(library, '我的祝福');
+    const task = revision;
+    $('bookStatus').textContent = '正在读取本地记录…';
+    $('bookImport').disabled = $('bookExport').disabled = true;
+    try {
+      const records = await giftStore.list();
+      if (!card.open || task !== revision) return;
+      $('bookImport').disabled = false;
+      $('bookExport').disabled = !records.length;
+      $('bookStatus').textContent = status || (records.length ? '' : '还没有祝福。写一张卡，生成链接后会自动保存在这里。');
+      for (const entry of records) addEntry(entry);
+    } catch {
+      if (task !== revision) return;
+      $('bookStatus').textContent = '无法读取本机记录。请允许浏览器存储，仍可写祝福并复制链接。';
+    }
+  }
+  for (const id of ['myGifts','giftManage','deleteCancel','backupCancel']) {
+    $(id).onclick = () => openBook();
+  }
+  $('deleteConfirm').onclick = async () => {
+    const task = revision;
+    $('deleteConfirm').disabled = true;
+    try {
+      await giftStore.remove(savedToken);
+      if (card.open && task === revision) openBook('已删除本地记录，已发出的链接仍然有效。');
+    } catch {
+      if (task !== revision) return;
+      $('deleteConfirm').disabled = false;
+      warn('删除失败，请重新打开「我的祝福」后再试。');
+    }
+  };
+
+  const maxBackup = 16 * 1024 * 1024;
+  function openBackup(importing) {
+    show(backup, importing ? '导入加密备份' : '导出加密备份');
+    $('backupFileLabel').hidden = !importing;
+    $('backupAgainLabel').hidden = importing;
+    $('backupHelp').textContent = importing
+      ? '用导出时的备份口令打开 .wwb 文件。仅添加新记录，跳过相同链接。预览和编辑仍需每张卡的专属口令。'
+      : '为全部记录设置独立的备份口令，遗失无法找回。备份不含照片、卡片口令或明文正文。';
+    backupKey.placeholder = importing ? '输入备份口令' : '设置 6–128 个字符';
+    $('backupSubmit').textContent = importing ? '导入备份' : '加密并下载';
+  }
+  $('bookImport').onclick = () => openBackup(true);
+  $('bookExport').onclick = () => openBackup(false);
+  backup.oninput = clearError;
+  backup.onsubmit = async event => {
+    event.preventDefault();
+    if (!window.crypto?.subtle) return warn(unsupported);
+    const importing = !$('backupFileLabel').hidden;
+    const source = file.files[0];
+    if (importing && !source) return warn('请先选择 .wwb 备份文件', file);
+    if (importing && source.size > maxBackup) return warn('备份文件不能超过 16 MB', file);
+    if (length(backupKey.value.trim()) < 6 || length(backupKey.value) > 128) {
+      return warn('备份口令需为 6–128 个字符', backupKey);
+    }
+    if (!importing && backupKey.value !== $('backupAgain').value) {
+      return warn('两次输入的备份口令不一致', $('backupAgain'));
+    }
+    clearError();
+    busy(backup, true);
+    const task = revision;
+    let failure = '无法访问本机记录，请检查浏览器存储权限和剩余空间。';
+    try {
+      if (importing) {
+        const entries = await giftCodec.restore(source, backupKey.value).catch(() => null);
+        if (!card.open || task !== revision) return;
+        if (!entries) {
+          busy(backup, false);
+          backupKey.value = '';
+          mask(backupKey);
+          return warn('备份口令错误或文件已损坏，未导入任何记录。', backupKey);
+        }
+        const added = await giftStore.merge(entries);
+        if (card.open && task === revision) openBook('已导入 ' + added + ' 条，跳过 ' + (entries.length - added) + ' 条重复记录。');
+      } else {
+        const entries = await giftStore.list();
+        if (!card.open || task !== revision) return;
+        if (!entries.length) return openBook();
+        failure = '备份生成失败，请重新导出。';
+        const data = await giftCodec.backup(entries, backupKey.value);
+        if (!card.open || task !== revision) return;
+        if (data.size > maxBackup) return openBook('记录总量超过 16 MB，无法导出。');
+        const a = document.createElement('a');
+        a.download = '冬日心愿-' + new Date().toISOString().slice(0,10) + '.wwb';
+        a.href = URL.createObjectURL(data);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        openBook('已生成 ' + entries.length + ' 条记录的加密备份，请检查下载。');
+      }
+    } catch {
+      if (task !== revision) return;
+      busy(backup, false);
+      warn(failure);
     }
   };
 

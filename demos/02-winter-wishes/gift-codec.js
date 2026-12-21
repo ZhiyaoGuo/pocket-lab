@@ -72,5 +72,35 @@ const giftCodec = (() => {
     return {to, hint, from, message, name, content};
   }
 
-  return {limits, length, seal, parse, unseal};
+  // 备份另用一个口令封装整本记录，保留每封信原有的独立加密。
+  const magic = encoder.encode('WWBK1');
+  const headerSize = magic.length + saltSize + ivSize;
+  async function backup(records, password) {
+    const salt = crypto.getRandomValues(new Uint8Array(saltSize));
+    const iv = crypto.getRandomValues(new Uint8Array(ivSize));
+    const key = await derive(password, salt, 'encrypt');
+    const bytes = encoder.encode(JSON.stringify(records));
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:magic}, key, bytes);
+    return new Blob([magic, salt, iv, cipher], {type:'application/octet-stream'});
+  }
+
+  async function restore(file, password) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.length <= headerSize + 16 || magic.some((b,i) => bytes[i] !== b)) throw new Error('无效的备份');
+    const salt = bytes.subarray(magic.length, magic.length + saltSize);
+    const iv = bytes.subarray(magic.length + saltSize, headerSize);
+    const key = await derive(password, salt, 'decrypt');
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv, additionalData:magic}, key, bytes.subarray(headerSize));
+    const records = JSON.parse(decoder.decode(plain));
+    if (!Array.isArray(records) || !records.length) throw new Error('空备份');
+    return records.map(({token, updatedAt}) => {
+      if (typeof token !== 'string' || !Number.isSafeInteger(updatedAt) || updatedAt <= 0 || updatedAt > 8.64e15) {
+        throw new Error('无效的记录');
+      }
+      parse(token);
+      return {token, updatedAt};
+    });
+  }
+
+  return {limits, length, seal, parse, unseal, backup, restore};
 })();
