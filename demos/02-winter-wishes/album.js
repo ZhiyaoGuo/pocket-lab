@@ -93,10 +93,12 @@ window.createAlbum = function createAlbum({ change, notice }) {
 
   async function update(photos, message) {
     const id = selection;
+    // 等待事务结束再切换相册，避免看到恢复成功后立即刷新又读回旧照片。
+    const pending = writes.then(() => storage(photos)).then(() => true, () => false);
+    writes = pending;
+    const saved = await pending;
+    if (pending !== writes) return;
     show(photos);
-    // 界面立即更新，按操作顺序写入，避免旧相册覆盖后来的选择。
-    writes = writes.then(() => storage(photos)).then(() => true, () => false);
-    const saved = await writes;
     if (id === selection) notice(message + (saved ? '' : '，未能保存，仅本次有效'));
   }
 
@@ -118,6 +120,7 @@ window.createAlbum = function createAlbum({ change, notice }) {
 
   async function restore() {
     ++selection;
+    notice('正在恢复示例照片…');
     return update([], '已恢复示例照片');
   }
 

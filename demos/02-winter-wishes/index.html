@@ -27,6 +27,8 @@
     <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="link" viewBox="0 0 24 24"><path d="m10 8 4-4a4.3 4.3 0 1 1 6 6l-4 4m-2 2-4 4a4.3 4.3 0 1 1-6-6l4-4m0 6 8-8"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M16 5V4q0-2-2-2H5Q3 2 3 4v10q0 2 2 2h.5"/></symbol>
+    <symbol id="mailbox" viewBox="0 0 24 24"><path d="M4 11V5h16v6M7 2h10M2 11h6l2 3h4l2-3h6v9H2zM9 8h6"/></symbol>
+    <symbol id="archiveArrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
     <symbol id="ice" viewBox="0 0 48 48">
       <g id="crystal"><path d="M24 3v42M19 8l5 5 5-5M19 40l5-5 5 5M17 12l7 6 7-6M17 36l7-6 7 6"/></g>
       <use href="#crystal" transform="rotate(60 24 24)"/><use href="#crystal" transform="rotate(120 24 24)"/>
@@ -77,6 +79,7 @@
     <i class="motto">A little magic in the snow</i>
     <div class="row info">
       <span class="row"><svg><use href="#pic"/></svg><span id="count"></span></span>
+      <button id="myGifts" aria-haspopup="dialog"><svg><use href="#mailbox"/></svg>我的祝福</button>
       <button id="guide"><svg><use href="#help"/></svg>玩法说明</button>
     </div>
   </header>
@@ -127,6 +130,7 @@
     <small>照片和摄像头画面仅在此设备处理。摄像头需通过 localhost 或 HTTPS 使用。</small>
   </dialog>
   <dialog id="giftCard" aria-labelledby="giftTitle" spellcheck="false">
+    <button class="pill" id="skipOpening" hidden>跳过动画 <svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></svg></button>
     <button id="giftClose" class="circle" aria-label="关闭祝福卡"><svg><use href="#close"/></svg></button>
     <div class="gift-crest" aria-hidden="true">
       <svg viewBox="0 0 180 56">
@@ -146,7 +150,52 @@
     </div>
     <h2 id="giftTitle" tabindex="-1">制作祝福卡</h2>
 
+    <section id="giftLibrary" hidden>
+      <div class="book-tools">
+        <button class="pill gold" id="newGift"><svg><use href="#letter"/></svg>写祝福</button>
+        <button id="bookImport"><svg><use href="#archiveArrow"/></svg>导入备份</button>
+        <button id="bookExport"><svg><use href="#archiveArrow"/></svg>导出备份</button>
+      </div>
+      <p id="bookStatus" role="status"></p>
+      <div id="bookList"></div>
+      <template id="bookRow">
+        <article class="book-entry">
+          <div class="row"><svg><use href="#letter"/></svg><bdi></bdi><time></time></div>
+          <div class="book-actions">
+            <button data-do="copy">复制链接</button>
+            <button data-do="test"><svg><use href="#lock"/></svg>预览</button>
+            <button data-do="edit">编辑</button>
+            <button data-do="delete">删除</button>
+          </div>
+        </article>
+      </template>
+      <p class="book-foot">记录仅存于此浏览器的当前站点。清除数据前请备份，口令无法找回。</p>
+      <p>编辑后需重新分享，已发出的旧链接无法撤回。</p>
+    </section>
+    <section id="giftDelete" hidden>
+      <p class="gift-dedication">删除送给 <bdi id="deleteTo"></bdi> 的祝福？</p>
+      <p>仅删除本地记录，无法撤回已分享的链接。没有备份就无法恢复这条记录。</p>
+      <div class="gift-actions">
+        <button id="deleteCancel" class="pill">取消</button>
+        <button id="deleteConfirm" class="pill">确认删除</button>
+      </div>
+    </section>
+    <form id="giftBackup" autocomplete="off" novalidate hidden>
+      <p id="backupHelp"></p>
+      <label id="backupFileLabel">选择加密备份<input id="backupFile" type="file" accept=".wwb"></label>
+      <label for="backupKey">备份口令</label>
+      <div class="gift-secret">
+        <input id="backupKey" type="password" autocomplete="off" required>
+        <button type="button" aria-label="显示口令"><svg><use href="#eye"/><path d="M3 3l18 18"/></svg></button>
+      </div>
+      <label id="backupAgainLabel">确认备份口令<input id="backupAgain" type="password" autocomplete="off" placeholder="再输入一次备份口令"></label>
+      <div class="gift-actions">
+        <button type="button" id="backupCancel" class="pill">返回</button>
+        <button id="backupSubmit" class="pill gold"></button>
+      </div>
+    </form>
     <form id="giftEditor" autocomplete="off" novalidate>
+      <p id="editNotice" hidden>保存将替换此处的记录。请重新分享新链接，旧链接仍可使用，无法撤回。</p>
       <div class="gift-pair">
         <label>收件人<input id="giftTo" placeholder="写给谁" required></label>
         <label>署名<input id="giftFrom" placeholder="你的名字" required></label>
@@ -164,7 +213,7 @@
         </div>
         <label><span>口令提示 <small>选填</small></span><input id="giftHint" placeholder="只有你们懂的线索"></label>
       </div>
-      <p class="gift-note"><svg><use href="#lock"/></svg>仅收件人和提示公开可见，口令请单独发送。</p>
+      <p class="gift-note"><svg><use href="#lock"/></svg>生成后加密保存到本机。昵称和提示公开，口令另发。</p>
       <details id="giftExtra">
         <summary><svg><use href="#parcel"/></svg>隐藏礼物 <small>选填</small><svg><use href="#arrow"/></svg></summary>
         <label>礼物名称<input id="giftName" placeholder="例如，一张热可可兑换券"></label>
@@ -177,6 +226,7 @@
     </form>
 
     <section id="giftShare" hidden>
+      <p id="saveStatus" role="status"></p>
       <label>分享链接<textarea id="giftUrl" rows="3" readonly autocomplete="off"></textarea></label>
       <p id="giftScope"></p>
       <p id="copyStatus" role="status"></p>
@@ -184,7 +234,10 @@
         <button class="pill" id="giftTest"><svg><use href="#lock"/></svg>验证口令</button>
         <button class="pill gold" id="giftCopy"><svg><use href="#copy"/></svg>复制链接</button>
       </div>
-      <button class="gift-back" id="giftEdit">解密后编辑</button>
+      <div class="row share-options">
+        <button class="gift-back" id="giftEdit">解密后编辑</button>
+        <button class="gift-back" id="giftManage">我的祝福</button>
+      </div>
     </section>
 
     <form id="giftUnlock" autocomplete="off" novalidate hidden>
@@ -211,7 +264,22 @@
         <p id="readFrom"></p>
         <div id="readExtra"><strong><svg><use href="#parcel"/></svg><span id="readName"></span></strong><p id="readContent"></p></div>
       </article>
+      <button class="pill" id="surprise" hidden><svg><use href="#parcel"/></svg>还有一份惊喜</button>
+      <div id="letterActions" hidden>
+        <button id="replay"><svg><use href="#reset"/></svg>重新播放</button>
+        <a href="./index.html"><svg><use href="#tree"/></svg>继续体验圣诞树</a>
+      </div>
       <button class="pill" id="giftBack"></button>
+    </section>
+    <section id="voucher" hidden>
+      <div id="ticketScroll" tabindex="0" aria-label="专属兑换券">
+        <canvas id="ticketArt" role="img"></canvas>
+      </div>
+      <div class="gift-actions">
+        <button class="pill" id="returnLetter"><svg><use href="#arrow"/></svg>返回信件</button>
+        <button class="pill gold" id="saveTicket"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>保存兑换券</button>
+      </div>
+      <p id="ticketStatus" role="status"></p>
     </section>
     <p id="giftError" role="alert"></p>
   </dialog>
@@ -221,6 +289,9 @@
   <script src="night.js"></script>
   <script src="tree.js"></script>
   <script src="gift-codec.js"></script>
+  <script src="gift-store.js"></script>
+  <script src="unbox.js"></script>
+  <script src="voucher.js"></script>
   <script src="present.js"></script>
   <script src="recipient.js"></script>
   <script src="gift.js"></script>
