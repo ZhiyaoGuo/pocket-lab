@@ -1,0 +1,253 @@
+#delivery,#seal {display:none}
+.receiving :is(#toolbar,footer,.info,.motto,.brand h1) {display:none}
+.receiving header {z-index:1;width:fit-content}
+.receiving:has(#giftCard[open]) header {visibility:hidden}
+.receiving .brand .circle {background:#03191d36}
+.receiving #stage {pointer-events:none}
+.receiving #delivery {
+  display:block;position:absolute;inset:0;overflow:hidden;
+  --focus-size:min(346px,37dvh,84vw);
+}
+#delivery::before {
+  content:"";position:absolute;inset:0;background:#00121600;
+  transition:background-color .6s,backdrop-filter .6s;
+}
+#delivery:not([data-state="idle"])::before {background:#00161baa;backdrop-filter:blur(5px)}
+#dedication,#invitation {
+  position:absolute;left:50%;transform:translateX(-50%);
+  margin:0;text-align:center;transition:opacity .3s;
+  text-shadow:0 2px 8px #031415,0 0 28px #ffd57852;
+}
+#dedication {
+  top:calc(env(safe-area-inset-top) + clamp(18px,5.3dvh,76px));
+  width:min(80%,860px);font:600 clamp(28px,min(6.9vw,5dvh),48px)/1.32 var(--serif);
+  letter-spacing:.06em;color:#ffeac0;
+  display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);
+}
+#dedication span {overflow-wrap:anywhere;min-width:0}
+#dedication i {font:italic 1.04em Georgia,serif;letter-spacing:.02em;color:#f6d396}
+#dedication.long {font-size:clamp(18px,3.5vw,30px)}
+#dedication::before,#dedication::after {
+  content:"";width:clamp(36px,7vw,106px);height:12px;flex-shrink:0;
+  background:linear-gradient(90deg,transparent,#f7cf7b) left center/calc(100% - 15px) 1px no-repeat,
+    radial-gradient(closest-side,#ffe7a5 34%,#ffc9674f 58%,transparent) right center/12px 12px no-repeat;
+}
+#dedication::after {transform:scaleX(-1)}
+#invitation {
+  bottom:calc(env(safe-area-inset-bottom) + clamp(12px,5dvh,66px));
+  min-height:46px;width:max-content;max-width:96%;
+  font:17px/1.5 var(--serif);letter-spacing:.14em;color:#ffe6b4;gap:16px;
+}
+#invitation::before,#invitation::after {content:"✦";font-size:12px;color:var(--gold)}
+#invitation:hover {color:#fff9e6}
+#delivery:not([data-state="idle"]) :is(#dedication,#invitation) {opacity:0;visibility:hidden}
+#presentButton {
+  position:absolute;left:50%;top:var(--base);transform:translate(-50%,-50%);
+  width:var(--size);height:var(--size);isolation:isolate;border-radius:32%;
+  transition:top .82s cubic-bezier(.2,.8,.17,1),width .8s,height .8s,opacity .35s;
+  -webkit-tap-highlight-color:transparent;
+}
+#presentButton::before,#presentButton::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+}
+#presentButton::before {
+  inset:-36%;background:radial-gradient(ellipse,#ffdb7ce6,#ffc84e5e 28%,#ed7d191c 51%,transparent 69%);
+  animation:breathe 3.1s ease-in-out infinite alternate;
+}
+#presentButton::after {
+  width:135%;height:18%;left:-17.5%;bottom:4%;
+  background:radial-gradient(ellipse,#221209dd 12%,#683e1999 28%,#ffc85e59 44%,transparent 69%);
+  transition:opacity .4s;
+}
+#parcelModel {pointer-events:none}
+#parcelFallback {width:66%;height:66%;stroke-width:1.1;fill:#ac1531}
+#stardust {position:absolute;inset:0;pointer-events:none}
+#stardust i {
+  position:absolute;width:3px;height:3px;border-radius:50%;background:#fff5b0;
+  box-shadow:0 0 4px #ffd76d,0 0 10px 2px #ff9c1b;
+  animation:rise linear infinite;
+}
+#stardust i:nth-child(4n) {
+  width:11px;height:15px;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+}
+#stardust i:nth-child(3n) {width:2px;height:2px}
+@keyframes rise {
+  0% {transform:translate(-6px,32px) scale(.4);opacity:0}
+  34% {opacity:1}
+  62% {transform:translate(7px,-8px);opacity:.74}
+  100% {transform:translate(-2px,-60px) scale(.5);opacity:0}
+}
+@keyframes breathe {from{opacity:.55;scale:.88}to{opacity:1;scale:1.1}}
+@media(prefers-reduced-motion:reduce) {
+  #delivery::before,#presentButton::before,#presentButton::after {animation:none;transition:none}
+}
+#delivery:is([data-state="unlock"],[data-state="opening"],[data-state="letter"]) #presentButton {
+  top:calc(51% - var(--focus-size)*.4);width:var(--focus-size);height:var(--focus-size);
+  pointer-events:none;
+}
+#delivery:not([data-state="idle"]) #presentButton::after {opacity:0}
+#delivery[data-state="letter"] #presentButton {opacity:0}
+#delivery[data-state=opening]::before {background:#02191d9c;backdrop-filter:blur(2px)}
+#delivery[data-state=opening] #presentButton {top:calc(50% + var(--shift));transition:none;overflow:visible;z-index:2}
+#delivery[data-state=opening] #parcelModel {
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);width:var(--frame);height:var(--frame);
+}
+.receiving:has(#delivery[data-state=opening]) #snow {z-index:1;opacity:.56}
+#delivery[data-state=opening] #stardust {opacity:0;transition:opacity .72s}
+.receiving #giftCard[data-opening] {visibility:hidden}
+.receiving #giftCard #skipOpening {
+  visibility:visible;position:fixed;right:20px;top:calc(18px + env(safe-area-inset-top));
+  padding:0 18px;height:40px;font-size:13px;color:#ffedc7;border-color:#f0cd8f72;
+}
+#skipOpening svg {width:15px}
+#delivery[data-state="invalid"] #presentButton {display:none}
+#badGift {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(86%,370px);text-align:center;text-wrap:balance;font-size:15px;line-height:1.9;
+}
+#badGift h2 {font:26px var(--serif);color:#ffdfa0}
+#badGift svg {width:48px;height:48px;color:var(--gold);stroke-width:1.2}
+#badGift .pill {display:inline-flex;margin-top:10px}
+
+.receiving #giftCard::backdrop {background:none;backdrop-filter:none}
+.receiving #giftCard :is(.gift-crest,.gift-dedication) {display:none}
+.receiving #giftCard[data-view=unlock] {
+  inset:51% 0 auto;margin:0 auto;padding:10px 16px 20px;
+  max-height:48dvh;width:min(430px,98%);background:none;box-shadow:none;border:none;
+  text-shadow:0 2px 12px #001416;
+}
+@keyframes revealKey {from{opacity:0;translate:0 12px}to{opacity:1;translate:0}}
+.receiving #giftCard[open][data-view=unlock] :is(#giftTitle,#giftUnlock) {
+  animation:revealKey .34s .46s ease-out backwards;
+}
+.receiving #giftCard[data-view=unlock] #giftClose {position:fixed;top:calc(env(safe-area-inset-top) + 18px);right:20px;width:40px;height:40px}
+.receiving #giftCard[data-view=unlock] #giftTitle {font-size:23px;margin:0 0 15px}
+.receiving #giftUnlock label,.receiving #giftCard:is([data-view=letter],[data-view=voucher]) #giftTitle {
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+}
+.receiving #giftCard #giftKey {
+  padding:12px 46px;text-align:center;border-radius:28px;
+  font-size:16px;background:#001c1c99;border-color:#ffde9a96;
+}
+.receiving #giftCard #giftKey:focus {border-color:#ffdb8f}
+.receiving #giftCard #giftKey[aria-invalid=true] {border-color:#ffa37f}
+.receiving #giftCard #giftClue,.receiving #giftCard form #giftError {
+  text-align:center;margin:10px 0 0;font-size:14px;
+}
+.receiving #giftCard #giftClue {color:#ffe5b7}
+.receiving #giftCard #giftDecrypt {margin-top:18px;min-width:62%;text-shadow:none}
+
+.receiving #giftCard[data-view=letter] {
+  --ink:#543921;--foil:#b58b46;
+  width:min(590px,calc(100% - 34px));max-height:92dvh;
+  border:1px solid #e9d1a0;border-radius:8px;padding:34px 48px 28px;
+  background:
+    radial-gradient(ellipse at 55% 42%,#fffdf5a8,transparent 72%),
+    repeating-linear-gradient(35deg,#d9b7770a 0 1px,transparent 1px 4px),
+    linear-gradient(110deg,#f5e3c0,#fff9e9 24%,#fff9e9 78%,#f6e4c1);
+  box-shadow:0 25px 90px #00120ed1,inset 0 0 32px #ab793529;
+  color-scheme:light;color:var(--ink);
+}
+#giftCard[data-view=letter]::before,#giftCard[data-view=letter]::after {
+  content:"";position:absolute;pointer-events:none;
+  inset:10px;border:1px solid #bb9043;border-radius:3px;
+}
+#giftCard[data-view=letter]::after {inset:14px;border-color:#ca9d4b99;border-radius:20px}
+.receiving #giftCard[data-view=letter] #giftClose {right:21px;top:21px;border:0;z-index:1}
+.receiving #giftCard[data-view=letter] #giftClose svg {color:#896434}
+.receiving #seal {display:flex;align-items:center;justify-content:center;margin-bottom:15px;color:#b6853e}
+#seal>svg {width:76px;height:54px}
+#seal>svg:last-child {transform:scaleX(-1)}
+#wax {
+  width:72px;height:70px;border-radius:49% 53% 45% 51% / 44% 54% 49% 54%;
+  display:grid;place-items:center;position:relative;transform:rotate(-10deg);
+  margin:0 -5px;
+  background:radial-gradient(ellipse at 30% 7%,#eb6748,#a41e1a 48%,#790a0b 80%,#bd302b);
+  box-shadow:inset 2px 2px 3px #ffab8199,inset -2px -3px 2px #590809,1px 4px 5px #54231457;
+}
+#wax::before,#wax::after {
+  content:"";position:absolute;inset:6px;border-radius:50%;
+  box-shadow:inset 1px 2px 4px #550809c9,0 1px 1px #ffad77aa;
+}
+#wax::after {inset:10px;border:1px solid #f67759a1;box-shadow:1px 1px 1px #780f13}
+#wax svg {width:41px;height:41px;stroke:#ffb47b;stroke-width:2;filter:drop-shadow(1px 1px 0 #590402)}
+.receiving #giftRead article {
+  max-height:calc(92dvh - 223px);overflow:auto;overscroll-behavior:contain;
+  padding:6px 10px;scrollbar-width:thin;scrollbar-color:#c5a0638a transparent;
+  color:var(--ink);font:19px/1.95 var(--serif);letter-spacing:.045em;
+  border:none;outline:none;
+}
+.receiving #giftRead article:focus-visible {box-shadow:inset 2px 0 #cb9e5655}
+.receiving #giftRead article p,.receiving #giftRead #readFrom {color:var(--ink)}
+.receiving #giftRead #readMessage {
+  background:repeating-linear-gradient(transparent 0 calc(1.95em - 1px),#c790391f calc(1.95em - 1px) 1.95em);
+}
+.receiving #readTo {color:#862e24;font-size:1.08em}
+.receiving #giftRead #readFrom {font-style:italic;margin-top:22px}
+.receiving #giftRead :is(#readTo,#readMessage span,#readFrom) {position:relative}
+.receiving #giftRead:has(#surprise:not([hidden])) article {max-height:calc(92dvh - 285px)}
+.receiving #giftCard #surprise {
+  margin:14px auto 0;padding:0 24px;color:#fff3cc;box-shadow:0 3px 14px #90251528;
+  border:1px solid #bb8338;background:linear-gradient(120deg,#a72d21,#781915);
+}
+#surprise:hover {filter:brightness(1.13)}
+#letterActions {display:flex;align-items:center;justify-content:center;gap:22px;margin-top:13px}
+#letterActions :is(a,button) {height:39px;color:#795128;gap:6px;font:14px/1.2 var(--serif)}
+#letterActions :is(a,button):hover {color:#941705}
+#letterActions svg {color:inherit;width:16px}
+.receiving #giftCard[data-view=letter] :focus-visible {outline-color:#aa7d36}
+.receiving #giftCard[data-view=voucher] {
+  border:none;box-shadow:none;padding:8px 12px 12px;max-height:96dvh;
+  background:none;width:min(510px,99%);text-align:center;
+}
+#giftCard[data-view=voucher] #giftClose {position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px}
+#ticketScroll {
+  max-height:calc(90dvh - 110px);overflow:auto;scrollbar-width:thin;
+  scrollbar-color:#c8a55c91 transparent;overscroll-behavior:contain;
+  filter:drop-shadow(0 10px 16px #03161355);
+  animation:unfoldTicket .58s cubic-bezier(.18,.78,.2,1);
+}
+@keyframes unfoldTicket {
+  from {transform:perspective(900px) translateY(100px) rotateX(-68deg) scale(.72)}
+  to {transform:perspective(900px) translateY(0) rotateX(0) scale(1)}
+}
+#ticketArt {position:static;display:block;width:100%;height:auto}
+#voucher .gift-actions {margin:16px auto 0;grid-template-columns:1fr 1.22fr}
+#ticketScroll:focus-visible {outline:1px solid var(--gold);outline-offset:4px}
+@media(max-width:600px) {
+  #dedication {top:calc(env(safe-area-inset-top) + 8.4dvh);width:94%}
+  #invitation {font-size:15px;letter-spacing:.08em;gap:10px;bottom:calc(env(safe-area-inset-bottom) + 6dvh)}
+  .receiving #giftCard[data-view=letter] {padding:29px 26px 22px}
+  .receiving #giftRead article {padding:5px 7px;font-size:17px}
+  #letterActions {gap:14px}
+  #letterActions :is(a,button) {font-size:13px}
+  #ticketScroll {max-height:calc(100dvh - 222px)}
+}
+@media(max-height:570px) {
+  #dedication {top:9px;font-size:20px;max-width:74%}
+  #invitation {bottom:2px;min-height:34px;font-size:13px}
+  .receiving #giftCard[data-view=unlock] {top:45%;max-height:54dvh;padding:4px 14px}
+  .receiving #giftCard[data-view=unlock] #giftTitle {display:none}
+  .receiving #giftCard #giftDecrypt {margin-top:8px;height:39px}
+  #delivery[data-state="unlock"] #presentButton {top:25%}
+  .receiving #giftCard[data-view=letter] {padding-block:18px}
+  .receiving #seal {margin-bottom:3px}
+  #seal>svg {height:40px}
+  #wax {width:45px;height:45px}
+  #wax svg {width:24px;height:24px}
+  .receiving #giftRead article {max-height:calc(92dvh - 145px)}
+  .receiving #giftRead:has(#surprise:not([hidden])) article {max-height:calc(92dvh - 205px)}
+  #letterActions {margin-top:6px}
+  #ticketScroll {max-height:calc(100dvh - 124px)}
+}
+@media(max-height:570px) and (min-width:570px) {
+  .receiving #giftRead:has(#surprise:not([hidden])) {
+    display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;
+  }
+  .receiving #giftRead:has(#surprise:not([hidden])) article {
+    grid-column:1/-1;min-width:0;max-height:calc(92dvh - 149px);
+  }
+  .receiving #seal {grid-column:1/-1}
+  .receiving #giftCard #surprise {margin:6px auto 0;height:39px;padding:0 15px}
+}
